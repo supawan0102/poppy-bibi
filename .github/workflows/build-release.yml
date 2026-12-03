@@ -1,0 +1,51 @@
+name: Build Poppy Bibi Windows EXE
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Release version
+        required: true
+        default: v1.0.0
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      
+name: Checkout source
+      uses: actions/checkout@v4
+
+      
+name: Setup Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+
+      
+name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        python -m pip install -r requirements.txt pyinstaller
+
+      
+name: Build Poppy Bibi EXE
+      run: |
+        python -m PyInstaller --noconfirm --clean --onefile --windowed --name "Poppy Bibi" --collect-all tkinterdnd2 Poppy_Bibi_Installer.py
+
+      
+name: Publish EXE Release
+      uses: softprops/action-gh-release@v2
+      with:
+        tag_name: ${{ inputs.release_tag }}
+        name: Poppy Bibi ${{ inputs.release_tag }}
+        body: |
+          Poppy Bibi Layer Installer for Windows.
+          Download Poppy Bibi.exe below.
+          No Python installation required.
+        files: dist/Poppy Bibi.exe
+        fail_on_unmatched_files: true
